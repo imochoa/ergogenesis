@@ -26,9 +26,6 @@ units:
   # Defaults to M2 Screws
   screwSize: 1.5
   standoffSize: 2.5
-  # Reset switch sizes
-  reset_x: 4.5
-  reset_y: 9
   # --- Case / plate variables ---
   # Choc v1 switch-plate cutout (the clip needs ~1.2-1.6mm plate to engage).
   kcow: 13.8 # key cutout width  (choc v1: 13.8, choc v2 / MX: 14)
@@ -39,7 +36,6 @@ units:
   wall_height: 5.0           # perimeter wall height above the standoffs (mm)
   wall_thickness: 2.0        # perimeter wall thickness (mm)
   standoff_height: 2.0       # standoff height above the base (mm)
-  pcb_to_plate_tolerance: 0.25
   # Hotswap-socket clearance cutout in the base. The Choc hotswap socket
   # bridges the central hole (0, +5.95) and a side hole at (+/-5, +3.75) in
   # the key's local frame (+Y = north / toward the top row). On a reversible
