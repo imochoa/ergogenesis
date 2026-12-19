@@ -481,7 +481,7 @@ cases:
       name: _case_base_ol
       extrude: bottom_plate_thickness
   # Walls: ring between the expanded outline and the board outline.
-  # Walls rise 2mm above the standoffs (base + standoff_height + wall_height).
+  # Walls rise wall_height above the standoffs (base + standoff_height + wall_height).
   _case_walls:
     - what: outline
       name: _wall_ring_ol
