@@ -10,9 +10,9 @@ firmware/
 ├── config/                 ZMK keymap + board/shield definitions (the west manifest root)
 │   ├── west.yml            west manifest (pins ZMK main @ a fixed commit → Zephyr 4.1)
 │   ├── ergogenesis.conf    board-level Kconfig config
+│   ├── ergogenesis.keymap  keymap layers + combos + behaviors (THE keymap)
 │   └── boards/shields/ergogenesis/
 │       ├── ergogenesis.dtsi     kscan GPIO mapping + matrix transform (THE pin map)
-│       ├── ergogenesis.keymap   keymap layers + combos + behaviors
 │       ├── ergogenesis_left.overlay / _right.overlay   per-half overlays
 │       ├── 36.h                 key-position label macros (LT0..RH2)
 │       ├── helper.h             combo/macro helper macros
@@ -25,9 +25,6 @@ firmware/
 │   └── draw.just           keymap-drawer recipes (SVG/PDF layout rendering)
 ├── draw/                   keymap layout rendering config + intermediate YAML
 ├── justfile                firmware recipes (run via `just firmware <recipe>` from root)
-├── flake.nix               nix dev shell (Zephyr SDK + toolchain) — NOT used by the devcontainer
-├── .envrc                  direnv entry point for the nix shell
-├── script.sh               old standalone build script (reference only)
 ├── zmk/                    west-managed ZMK source (gitignored, ~21 entries)
 ├── zephyr/                 west-managed Zephyr source (gitignored, ~45 entries)
 ├── modules/                west-managed HAL modules (gitignored, ~37 repos)
@@ -42,7 +39,8 @@ firmware/
 All builds run inside the podman devcontainer. From the repo root:
 
 ```bash
-just firmware devc-up              # start the devcontainer (builds image if needed)
+just firmware devc-up              # start the devcontainer, or reuse the existing one
+just firmware devc-rebuild         # recreate it after changing .devcontainer/
 just firmware west-init            # one-time: west init --local config
 just firmware west-update          # one-time (slow): clones zmk + zephyr + ~37 modules
 just firmware build-all            # build left + right + settings_reset .uf2 files
@@ -135,8 +133,6 @@ those definitions live under `zmk/app/module/boards/nicekeyboards/nice_nano/`
 - The `outputs/*.uf2` files are gitignored; `outputs/base.svg` and `outputs/base.pdf` are tracked. Run `just firmware build-all` to regenerate firmware and `just firmware draw draw-pdf` to regenerate the layout.
 - `zmk/`, `zephyr/`, `modules/`, `optional/`, `.build/`, `.west/`, `tools/` are all
   gitignored (west-managed or build artifacts).
-- The nix flake (`flake.nix`) provides a local Zephyr toolchain for non-devcontainer
-  builds but is not the primary path. The devcontainer is.
 - `just ci` creates a dedicated, labeled devcontainer, runs `build-all` inside
   it, and removes it on success, failure, or cancellation. The workspace caches
   remain in bind mounts. It publishes all outputs under

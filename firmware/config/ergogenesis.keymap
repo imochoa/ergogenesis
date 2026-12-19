@@ -20,10 +20,6 @@
 // TODO: https://github.com/urob/zmk-helpers/blob/main/docs/core_helpers.md#zmk_unicode
 // TODO leader key?
 
-// Home row mods macro
-#define HRML(k1,k2,k3,k4) &ht LSHFT k1  &ht LALT  k2  &ht LCTRL k3  &ht LGUI  k4
-#define HRMR(k1,k2,k3,k4) &ht RGUI  k1  &ht RCTRL k2  &ht RALT  k3  &ht RSHFT k4
-
 #define LY_BAS 0
 #define LY_SYM 1
 #define LY_NUM 2
@@ -34,7 +30,7 @@
 
 // OverKeys layer indicators (see overkeys/README.md). The host overlay cannot
 // see ZMK layers, so a layer-tap also holds a trigger key while its layer is
-// active. Keep in sync with TRIGGERS in overkeys/convert.py. macOS only
+// active. overkeys/convert.py reads the OVK_* key from here. macOS only
 // reports F1-F20, so F21-F24 cannot be used as triggers.
 //
 // Off by default. Enable with `just firmware build-firmware-overkeys`, which
@@ -141,23 +137,6 @@
 	// https://zmk.dev/docs/keymaps/behaviors#key-press-behaviors
 	// https://zmk.dev/docs/keymaps/behaviors#user-defined-behaviors
 	behaviors {
-		ht: hold_tap {
-			compatible = "zmk,behavior-hold-tap";
-			#binding-cells = <2>;
-			// flavor = "tap-preferred";
-			flavor = "balanced";
-			tapping-term-ms = <220>;
-			quick-tap-ms = <150>;
-			require-prior-idle-ms = <100>;
-			bindings = <&kp>, <&kp>;
-		};
-		td0: tap_dance_0 {
-			compatible = "zmk,behavior-tap-dance";
-			label = "TAPDANCE";
-			#binding-cells = <0>;// No inputs
-			tapping-term-ms = <200>;
-			bindings = <&kp N1>, <&kp N2>, <&kp N3>;// outputs
-		};
 		// https://zmk.dev/docs/keymaps/behaviors/hold-tap?examples=home_row_mods#layer-tap
 		/* urob timeless HRM */
 		// 150 ms caused missed modifiers with the lighter switches. Keep the

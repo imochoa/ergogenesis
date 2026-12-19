@@ -51,8 +51,20 @@ devc-build:
       --docker-path podman \
       --docker-compose-path podman-compose
 
+# Start the devcontainer, or reuse it when it already exists.
+
 # [group('host')]
 devc-up:
+    devcontainer up \
+      --workspace-folder "{{ fw }}" \
+      --docker-path podman \
+      --docker-compose-path podman-compose
+    podman ps --last 1
+
+# Recreate the devcontainer; needed after changing .devcontainer/ (devc-up reuses the old one).
+
+# [group('host')]
+devc-rebuild:
     devcontainer up \
       --workspace-folder "{{ fw }}" \
       --docker-path podman \
@@ -131,6 +143,12 @@ build-settings-reset-firmware:
 
 # [group('host')]
 build-all: build-firmware build-settings-reset-firmware
+
+# Check that hardware/ergogen/config.yaml and both halves' kscan agree on which
+# pin reads which key. Also runs as a pre-commit hook.
+[group('ci')]
+check-pin-map:
+    python3 scripts/check_pin_map.py
 
 # Generate a self-contained report from each target's effective .config and
 # Kconfig tree. The inner recipe must run in the devcontainer because it uses

@@ -24,8 +24,6 @@ hardware/
 │   └── schema.json          Ergogen config JSON schema (referenced by the $schema line)
 ├── package.json             pnpm project: ergogen:build, ergogen:watch scripts
 ├── .npmrc                   allows ergogen's exotic `hull` git subdep under pnpm 10
-├── build.sh / rebuild.sh    podman-based ergogen + kicad8_auto + freerouting pipeline
-├── bak.script.sh            backup of old build script
 ├── justfile                 ergogen + kicad recipes (run via `just hardware <recipe>`)
 └── pcb*.pdf                 exported PCB PDFs (gitignored)
 ```
@@ -48,13 +46,12 @@ just hardware kicad-export-3d step  # 3D export (step/stl/glb/...)
 just hardware ergogen-stl-from-jscad  # convert case .jscad → .stl
 ```
 
-## Module justfile caveat
+## Justfile paths
 
-`just module` recipes run with `justfile_directory()` == the repo root (the
-invoking justfile), NOT the module file's directory. So all paths in
-`hardware/justfile` are prefixed with `hw := justfile_directory() / "hardware"`
-and `ergogen := justfile_directory() / "hardware" / "ergogen"`. If you move
-`hardware/justfile`, update these.
+`hardware/justfile` is not a `just` module: the root justfile runs
+`cd hardware && just <recipe>`. So `justfile_directory()` is `hardware/`, and
+paths start from `hw := justfile_directory()` and `ergogen := hw / "ergogen"`.
+Inside a recipe call a sibling as `just <recipe>`, not `just hardware <recipe>`.
 
 ## Editing `config.yaml`
 
@@ -129,6 +126,6 @@ Recipes (run from repo root):
 just hardware cq-build-plates  # DXF → STEP/STL for switch + bottom plates
 just hardware cq-build-case    # DXF → STEP/STL for full case (base+walls+standoffs minus holes/cutouts)
 just hardware cq-compare       # compare JSCAD vs CadQuery meshes
-just hardware cq-iterate       # build everything once, then compare
+just hardware cq-iterate       # cq-build-plates + cq-build-case + cq-compare
 ```
 

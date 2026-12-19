@@ -73,7 +73,7 @@ These search heights from `ergogen/config.yaml` with ripgrep and write to
 
 ## Comparison methodology
 
-- Tool: `ergogen/freecad/compare_meshes.py` (uv script using trimesh + scipy + rtree)
+- Tool: `ergogen/cadquery/compare_meshes.py` (uv script using trimesh + scipy + rtree)
 - Metrics:
   - Volume difference (absolute and relative %)
   - Surface area difference (absolute)
@@ -110,8 +110,8 @@ error.
   and `--pass` behave differently; reading args and writing files was unreliable
   in our environment.
 - Module import path for neighbor modules required extra `sys.path` tweaks.
-- We left the FreeCAD scripts in place for reference, but the CadQuery path is
-  now the recommended one.
+- The FreeCAD scripts and recipes were deleted; they are in git history before
+  the `chore/audit-fixes` branch.
 
 ## Dependencies
 

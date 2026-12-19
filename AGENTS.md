@@ -31,14 +31,12 @@ ergogenesis/
 │   │   │   └── pcbs/shield-pcb.kicad_pcb
 │   │   └── schema.json          Ergogen config JSON schema
 │   ├── package.json         pnpm scripts: ergogen:build, ergogen:watch
-│   ├── build.sh / rebuild.sh  podman-based ergogen+kicad+freerouting pipeline
 │   └── justfile             ergogen + kicad recipes (run via `just hardware <recipe>`)
 ├── firmware/               ← all ZMK firmware work
 │   ├── config/             ZMK keymap + board/shield definitions
 │   ├── .devcontainer/      podman devcontainer for ZMK builds
 │   ├── .just/              in-devc + flash sub-modules
 │   ├── justfile            firmware recipes (run via `just firmware <recipe>`)
-│   ├── flake.nix           nix dev shell (zephyr sdk, toolchain)
 │   ├── outputs/            firmware UF2s plus tracked layout SVG/PDF
 │   ├── zmk/                west-managed ZMK source (gitignored)
 │   ├── zephyr/             west-managed Zephyr source (gitignored)
@@ -152,9 +150,8 @@ After `ergogen:build`:
 - Do not edit ZMK / Zephyr / firmware files (`firmware/zmk/`, `firmware/zephyr/`,
   `firmware/modules/`, `firmware/config/`, `firmware/.west/`) unless explicitly requested.
 - `pnpm` is the package manager here (not npm/yarn). `just` is the task runner.
-  A Nix flake (`firmware/flake.nix`) provides the Zephyr SDK + toolchain for
-  local (non-devcontainer) builds; `hardware/` uses system `kicad-cli`/
-  `freerouting` from the Nix dev shell or the host.
+  Firmware builds only in the podman devcontainer; `hardware/` uses the host's
+  `kicad-cli`, and `freerouting` through `nix shell`.
 
 ## Useful references (also in README.md)
 

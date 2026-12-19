@@ -31,6 +31,13 @@ repos:
         pass_filenames: false
         files: ^firmware/(?:justfile|\.just/.*\.just)$
 
+      - id: pin-map
+        name: pin map (ergogen config vs kscan)
+        entry: python3 firmware/scripts/check_pin_map.py
+        language: system
+        pass_filenames: false
+        files: ^(?:hardware/ergogen/config\.yaml|firmware/config/boards/shields/ergogenesis/ergogenesis(?:\.dtsi|_right\.overlay))$
+
       # - id: firmware-zmk-build
       #   name: firmware ZMK build (Podman devcontainer)
       #   entry: bash -c 'cd firmware && just ci'

@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import re
 import shutil
 from pathlib import Path
@@ -46,10 +45,10 @@ INSTALLED = (
     Path.home() / "Library/Application Support/com.example.overkeys/overkeys_config.json"
 )
 
-# Layer display-name -> key the firmware holds while that layer is active.
-# Keep in sync with the OVK_* defines in firmware/config/ergogenesis.keymap.
+# Layer display-name -> the keymap #define naming the key the firmware holds
+# while that layer is active. The key itself is read from the keymap.
 # macOS only reports F1-F20, so F21-F24 cannot be triggers.
-TRIGGERS = {"Symbols": "F20"}
+TRIGGERS = {"Symbols": "OVK_SYM"}
 
 NAME_PREFIX = "Ergogenesis "
 COLS = 5  # main columns per hand
@@ -101,13 +100,11 @@ def _fail(message: str, *args: object) -> typer.Exit:
 
 def parse_keymap() -> dict:
     """Run keymap-drawer on the ZMK keymap and return its parsed YAML."""
-    # The nix dev shell's PYTHONPATH breaks uvx's interpreter (see draw.just).
-    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     try:
         out = sh.uvx(
             "--from", "keymap-drawer", "keymap",
             "-c", str(DRAW_CONFIG), "parse", "-z", str(KEYMAP),
-            _tty_out=False, _cwd=str(REPO), _env=env,
+            _tty_out=False, _cwd=str(REPO),
         )  # fmt: skip
     except sh.CommandNotFound:
         raise _fail("uvx not found on PATH; install uv first.")
@@ -173,8 +170,21 @@ def split_layer(labels: list[str]) -> dict:
     }
 
 
+def trigger_keys() -> dict[str, str]:
+    """Layer display-name -> trigger key, from the keymap's OVK_* defines."""
+    text = KEYMAP.read_text(encoding="utf-8")
+    keys = {}
+    for layer, define in TRIGGERS.items():
+        match = re.search(rf"^#define {define}\s+(\w+)", text, flags=re.M)
+        if not match:
+            raise _fail("no `#define %s <key>` in %s", define, KEYMAP.name)
+        keys[layer] = match.group(1)
+    return keys
+
+
 def build_config(parsed: dict) -> dict:
     layers: dict[str, list] = parsed["layers"]
+    triggers = trigger_keys()
     base_name, base = next(iter(layers.items()))
     for name in TRIGGERS:
         if name not in layers:
@@ -188,14 +198,14 @@ def build_config(parsed: dict) -> dict:
         labels = [label(k, None if is_base else b) for k, b in zip(keys, base)]
         layout = {"name": NAME_PREFIX + name, **split_layer(labels)}
         if name in TRIGGERS:
-            layout |= {"trigger": TRIGGERS[name], "type": "held"}
+            layout |= {"trigger": triggers[name], "type": "held"}
         user_layouts.append(layout)
-        log.info("layer %-10s trigger: %s", name, TRIGGERS.get(name, "-"))
+        log.info("layer %-10s trigger: %s", name, triggers.get(name, "-"))
 
     return {
         "defaultUserLayout": NAME_PREFIX + base_name,
         "physicalLayout": physical_layout(),
-        "ignoredKeys": sorted(set(TRIGGERS.values())),
+        "ignoredKeys": sorted(set(triggers.values())),
         "userLayouts": user_layouts,
     }
 

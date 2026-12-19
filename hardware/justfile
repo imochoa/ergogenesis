@@ -109,23 +109,25 @@ kicad-drc-aisler profile="aisler-2L-hd" pcb=(ergogen / "manual/shield-pcb.kicad_
     d["board"]["design_settings"]["rules"].update(rules_map[profile])
     json.dump(d, open(pro_path, "w"), indent=2)
 
-    # Copy custom DRC rules (.kicad_dru)
-    shutil.copy2(dru_src, dru_dst)
+    try:
+        # Copy custom DRC rules (.kicad_dru)
+        shutil.copy2(dru_src, dru_dst)
 
-    # Run DRC
-    print(f"=== DRC with {profile} rules on {pcb} ===")
-    result = subprocess.run(["kicad-cli", "pcb", "drc", "--exit-code-violations", "--severity-error", pcb],
-                            capture_output=True, text=True)
-    print(result.stdout)
-    if result.stderr:
-        print(result.stderr, file=sys.stderr)
-
-    # Restore originals
-    if backed_up:
-        shutil.move(pro_path + ".bak", pro_path)
-    else:
-        os.remove(pro_path)
-    os.remove(dru_dst)
+        # Run DRC
+        print(f"=== DRC with {profile} rules on {pcb} ===")
+        result = subprocess.run(["kicad-cli", "pcb", "drc", "--exit-code-violations", "--severity-error", pcb],
+                                capture_output=True, text=True)
+        print(result.stdout)
+        if result.stderr:
+            print(result.stderr, file=sys.stderr)
+    finally:
+        # Restore originals, also after Ctrl-C or a missing kicad-cli
+        if backed_up:
+            shutil.move(pro_path + ".bak", pro_path)
+        else:
+            os.remove(pro_path)
+        if os.path.exists(dru_dst):
+            os.remove(dru_dst)
 
     sys.exit(result.returncode)
 
@@ -189,59 +191,6 @@ kicad-export-pdf:
         "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
 
 # -----------------------------------------------------------------------------
-# FreeCAD: build STEP/STL from DXF and compare vs JSCAD
-# -----------------------------------------------------------------------------
-freecad_cmd := env_var_or_default("FREECAD_CMD", "FreeCADCmd")
-
-[group('freecad')]
-freecad-build-plates:
-    just ergogen-build
-    # switch plate
-    {{ freecad_cmd }} -c "{{ ergogen }}/freecad/extrude_dxf.py" -- \
-        "{{ ergogen }}/output/outlines/switch_plate_ol.dxf" \
-        $(rg '^\s*plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        "{{ ergogen }}/output/cases/switch_plate_freecad.step" \
-        "{{ ergogen }}/output/cases/switch_plate_freecad.stl" \
-        0.05
-    # bottom plate
-    {{ freecad_cmd }} -c "{{ ergogen }}/freecad/extrude_dxf.py" -- \
-        "{{ ergogen }}/output/outlines/bottom_plate_ol.dxf" \
-        $(rg '^\s*bottom_plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        "{{ ergogen }}/output/cases/bottom_plate_freecad.step" \
-        "{{ ergogen }}/output/cases/bottom_plate_freecad.stl" \
-        0.05
-
-[group('freecad')]
-freecad-build-case:
-    just ergogen-build
-    {{ freecad_cmd }} -c "{{ ergogen }}/freecad/build_case.py" -- \
-        "{{ ergogen }}/output/outlines" \
-        $(rg '^\s*bottom_plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        $(rg '^\s*standoff_height:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        $(rg '^\s*wall_height:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        "{{ ergogen }}/output/cases/case_freecad.step" \
-        "{{ ergogen }}/output/cases/case_freecad.stl" \
-        0.05
-
-[group('freecad')]
-freecad-compare:
-    just ergogen-stl-from-jscad
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/switch_plate.stl" "{{ ergogen }}/output/cases/switch_plate_freecad.stl"
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/bottom_plate.stl" "{{ ergogen }}/output/cases/bottom_plate_freecad.stl"
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/case.stl" "{{ ergogen }}/output/cases/case_freecad.stl"
-
-[group('freecad')]
-freecad-iterate pieces="all":
-    uv run "{{ ergogen }}/freecad/iterate_compare.py" run --pieces {{ pieces }}
-
-[group('freecad')]
-freecad-find-cmd:
-    uv run "{{ ergogen }}/freecad/iterate_compare.py" find-freecad
-
-# -----------------------------------------------------------------------------
 # CadQuery: build STEP/STL from DXF and compare vs JSCAD
 # -----------------------------------------------------------------------------
 [group('cadquery')]
@@ -272,45 +221,16 @@ cq-build-case:
 [group('cadquery')]
 cq-compare:
     just ergogen-stl-from-jscad
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
+    uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
         "{{ ergogen }}/output/cases/switch_plate.stl" "{{ ergogen }}/output/cases/switch_plate_cq.stl"
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
+    uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
         "{{ ergogen }}/output/cases/bottom_plate.stl" "{{ ergogen }}/output/cases/bottom_plate_cq.stl"
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
+    uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
         "{{ ergogen }}/output/cases/case.stl" "{{ ergogen }}/output/cases/case_cq.stl"
 
+# Build the CadQuery plates and case, then compare them with the JSCAD outputs.
 [group('cadquery')]
-cq-iterate:
-    # Build everything once, then compare JSCAD vs CadQuery outputs
-    just ergogen-build
-    # switch plate
-    uv run "{{ ergogen }}/cadquery/extrude_dxf.py" \
-        --dxf "{{ ergogen }}/output/outlines/switch_plate_ol.dxf" \
-        --height $(rg '^\s*plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --out-step "{{ ergogen }}/output/cases/switch_plate_cq.step" \
-        --out-stl "{{ ergogen }}/output/cases/switch_plate_cq.stl"
-    # bottom plate
-    uv run "{{ ergogen }}/cadquery/extrude_dxf.py" \
-        --dxf "{{ ergogen }}/output/outlines/bottom_plate_ol.dxf" \
-        --height $(rg '^\s*bottom_plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --out-step "{{ ergogen }}/output/cases/bottom_plate_cq.step" \
-        --out-stl "{{ ergogen }}/output/cases/bottom_plate_cq.stl"
-    # case
-    uv run "{{ ergogen }}/cadquery/build_case.py" \
-        --dxf-dir "{{ ergogen }}/output/outlines" \
-        --bottom-th $(rg '^\s*bottom_plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --standoff-h $(rg '^\s*standoff_height:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --wall-h $(rg '^\s*wall_height:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --out-step "{{ ergogen }}/output/cases/case_cq.step" \
-        --out-stl "{{ ergogen }}/output/cases/case_cq.stl"
-    # Generate JSCAD STLs and compare
-    just ergogen-stl-from-jscad
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/switch_plate.stl" "{{ ergogen }}/output/cases/switch_plate_cq.stl"
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/bottom_plate.stl" "{{ ergogen }}/output/cases/bottom_plate_cq.stl"
-    uv run "{{ ergogen }}/freecad/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/case.stl" "{{ ergogen }}/output/cases/case_cq.stl"
+cq-iterate: cq-build-plates cq-build-case cq-compare
 
 [group('ci')]
 just-check:

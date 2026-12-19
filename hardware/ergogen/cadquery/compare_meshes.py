@@ -10,7 +10,7 @@
 #     "trimesh>=4.4",
 # ]
 # ///
-"""Compare two meshes (e.g., JSCAD vs FreeCAD STL) by volume, area, and an
+"""Compare two meshes (e.g., JSCAD vs CadQuery STL) by volume, area, and an
 approximate bidirectional Hausdorff distance.
 
 Examples:
@@ -67,7 +67,7 @@ def stats(
 @app.command()
 def compare(
     a: Path = typer.Argument(..., help="Mesh A (e.g., JSCAD STL)"),
-    b: Path = typer.Argument(..., help="Mesh B (e.g., FreeCAD STL)"),
+    b: Path = typer.Argument(..., help="Mesh B (e.g., CadQuery STL)"),
     vol_rel: float = typer.Option(1e-3, "--vol-rel", help="Max relative volume diff (0.001 = 0.1%)"),
     hausdorff: float = typer.Option(0.05, "--hausdorff", help="Max approx bidirectional Hausdorff distance (mm)"),
     samples: int = typer.Option(5000, "--samples", help="Samples per direction for Hausdorff"),

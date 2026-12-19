@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"
 # dependencies = [
 #     "cadquery>=2.4",
 #     "typer>=0.12",
@@ -47,15 +47,9 @@ def _extrude_union(dxf: Path, height: float) -> cq.Workplane:
     wires = _load_wires(dxf)
     if not wires:
         raise RuntimeError(f"no closed wires in {dxf}")
-    solids: list[cq.Workplane] = []
-    for w in wires:
-        try:
-            f = cq.Face.makeFromWires(w)
-            solids.append(cq.Workplane("XY").add(f).extrude(height))
-        except Exception:
-            pass
-    if not solids:
-        raise RuntimeError(f"no solids extruded from {dxf}")
+    solids = [
+        cq.Workplane("XY").add(cq.Face.makeFromWires(w)).extrude(height) for w in wires
+    ]
     result = solids[0]
     for s in solids[1:]:
         result = result.union(s)
@@ -68,15 +62,7 @@ def _solid_with_holes(dxf: Path, height: float) -> cq.Workplane:
     if not wires:
         raise RuntimeError(f"no wires in {dxf}")
     # sort by area descending on their face proxies
-    faces = []
-    for w in wires:
-        try:
-            f = cq.Face.makeFromWires(w)
-            faces.append((f.Area(), w))  # type: ignore[attr-defined]
-        except Exception:
-            pass
-    if not faces:
-        raise RuntimeError(f"no faces from wires in {dxf}")
+    faces = [(cq.Face.makeFromWires(w).Area(), w) for w in wires]
     faces.sort(key=lambda t: t[0], reverse=True)
     outer_wire = faces[0][1]
     hole_wires = [w for _, w in faces[1:]]

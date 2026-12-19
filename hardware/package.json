@@ -1,22 +1,21 @@
 {
-  "name": "josukey",
-  "description": "A keyboard for Joey",
+  "name": "ergogenesis",
+  "description": "Ergogen build for the ergogenesis keyboard",
   "version": "0.0.2",
-  "author": "Joey <joe@joey.codes>",
+  "author": "imochoa",
   "license": "MIT",
   "private": true,
-  "homepage": "https://github.com/Narkoleptika/josukey",
-  "repository": "github:Narkoleptika/josukey",
-  "bugs": "https://github.com/Narkoleptika/josukey/issues",
+  "homepage": "https://github.com/imochoa/ergogenesis",
+  "repository": "github:imochoa/ergogenesis",
+  "bugs": "https://github.com/imochoa/ergogenesis/issues",
   "type": "module",
   "packageManager": "pnpm@10.33.2",
   "scripts": {
-    "ergogen:build": "ergogen --clean -o ergogen/output ergogen",
+    "ergogen:build": "ergogen -o ergogen/output ergogen",
     "ergogen:watch": "nodemon --ext .js,.yaml --watch ergogen/footprints --watch ergogen/config.yaml --exec pnpm run ergogen:build"
   },
   "dependencies": {
-    "ergogen": "^4.1.0",
-    "fs": "0.0.1-security"
+    "ergogen": "^4.1.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.0"

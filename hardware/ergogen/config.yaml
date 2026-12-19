@@ -26,9 +26,6 @@ units:
   # Defaults to M2 Screws
   screwSize: 1.5
   standoffSize: 2.5
-  # Reset switch sizes
-  reset_x: 4.5
-  reset_y: 9
   # --- Case / plate variables ---
   # Choc v1 switch-plate cutout (the clip needs ~1.2-1.6mm plate to engage).
   kcow: 13.8 # key cutout width  (choc v1: 13.8, choc v2 / MX: 14)
@@ -39,7 +36,6 @@ units:
   wall_height: 5.0           # perimeter wall height above the standoffs (mm)
   wall_thickness: 2.0        # perimeter wall thickness (mm)
   standoff_height: 2.0       # standoff height above the base (mm)
-  pcb_to_plate_tolerance: 0.25
   # Hotswap-socket clearance cutout in the base. The Choc hotswap socket
   # bridges the central hole (0, +5.95) and a side hole at (+/-5, +3.75) in
   # the key's local frame (+Y = north / toward the top row). On a reversible
@@ -54,6 +50,10 @@ units:
   socket_cutout_w: 19
   socket_cutout_h: 8
   socket_cutout_y: 4.85 # north side of the key, mm
+  # Power switch position relative to grid-zn_inner_bottom. Shared by the
+  # switch footprint and the case wall cutout, so they move together.
+  pwr_sw_x: 30
+  pwr_sw_y: -10
   # USB-C port cutout width (the connector is ~9mm; add clearance for the plug).
   usb_cutout_w: 11
 points:
@@ -401,7 +401,7 @@ outlines:
     - what: rectangle
       where:
         ref: grid-zn_inner_bottom
-        shift: [+30.0 + wall_thickness + 1, -10]
+        shift: [pwr_sw_x + wall_thickness + 1, pwr_sw_y]
       # 4mm wide (spans the 2mm wall + margin on each side) × 8mm tall
       # (covers the slider with finger access).
       size: [4, 8]
@@ -420,56 +420,12 @@ outlines:
   # ---------------------------------------------------------------------------
   # Case outlines
   # ---------------------------------------------------------------------------
-  # Outer perimeter of the case: board_ol expanded by wall_thickness on every
-  # side. ergogen's rectangle `spread`/`padding` isn't available for arbitrary
-  # outlines, so we approximate the expansion by stacking a slightly larger
-  # padded-keys outline + eastfill with extra padding. A simpler, reliable
-  # approach is to use the `glue` operation with an expanded mirror — but the
-  # cleanest method (per flatfootfox) is to define a second board outline with
-  # extra padding units and subtract the original from it.
+  # Outer perimeter of the case: board_ol grown by wall_thickness on every
+  # side, so the wall follows the board wherever the board outline changes.
   _case_outer_ol:
-    - what: rectangle
-      where:
-        - /grid-zn/
-        - /thumb-zn/
-      fillet: 1
-      # px/py already include 3mm padding (kx+3 / ky+3); add wall_thickness
-      # more on each side.
-      size: [px + 2 * wall_thickness, py + 2 * wall_thickness]
-    - operation: stack
-      what: rectangle
-      size: [mcu_x + 2 * wall_thickness, mcu_y + 2 * wall_thickness]
-      where: [mcu]
-    - operation: add
-      fillet: pd + wall_thickness
-      what: polygon
-      points:
-        - ref: grid-zn_inner_home
-          shift: [+0.5px + wall_thickness, +0.5py + 8pd + wall_thickness]
-        - ref: grid-zn_inner_home
-          shift: [+0.5px + wall_thickness, +0.5py + 4pd + wall_thickness]
-        - ref: grid-zn_inner_home
-          shift: [+0.5px + mcu_x + 2pd + wall_thickness, +0.5py + 4pd + wall_thickness]
-        - ref: grid-zn_inner_home
-          shift: [+0.5px + mcu_x + 2pd + wall_thickness, +0.5py - mcu_y - 2pd - 4 - wall_thickness]
-        - ref: thumb-zn_far_thumb
-          shift: [+0.5px + wall_thickness, +0.5py + wall_thickness]
-        - ref: thumb-zn_far_thumb
-          shift: [+0.5px + wall_thickness, 0py]
-        - ref: thumb-zn_far_thumb
-          shift: [0, -0.5py - wall_thickness]
-        - ref: thumb-zn_far_thumb
-          shift: [-0.5px - wall_thickness, -0.5py - wall_thickness]
-        - ref: thumb-zn_near_thumb
-          shift: [+0.5px + wall_thickness, -0.5py - wall_thickness]
-        - ref: thumb-zn_near_thumb
-          shift: [0, -0.5py - wall_thickness]
-        - ref: grid-zn_pinky_bottom
-          shift: [+2.3px + wall_thickness, -0.5py - wall_thickness]
-        - ref: grid-zn_pinky_bottom
-          shift: [+0.5px + wall_thickness, -0.5py - wall_thickness]
-        - ref: grid-zn_pinky_bottom
-          shift: [-0.5px - wall_thickness, -0.5py - wall_thickness]
+    - what: outline
+      name: board_ol
+      expand: wall_thickness
   # The wall ring: outer case outline minus the board outline.
   _wall_ring_ol:
     - name: _case_outer_ol
@@ -525,7 +481,7 @@ cases:
       name: _case_base_ol
       extrude: bottom_plate_thickness
   # Walls: ring between the expanded outline and the board outline.
-  # Walls rise 2mm above the standoffs (base + standoff_height + wall_height).
+  # Walls rise wall_height above the standoffs (base + standoff_height + wall_height).
   _case_walls:
     - what: outline
       name: _wall_ring_ol
@@ -772,7 +728,7 @@ pcbs:
           # shift: [+0.5mcu_x -0.5 reset_x-13, -0.5mcu_y+41+4+0.5+3-3.5-0.5]
           # shift: [+28, -10]
           # shift: [+30.5, -10]
-          shift: [+30.0, -10]
+          shift: [pwr_sw_x, pwr_sw_y]
 
       battery_connector-fp:
         #   # ./footprints/jstkss2b-ph-kl.js

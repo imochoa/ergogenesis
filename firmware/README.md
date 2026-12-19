@@ -82,19 +82,21 @@ not a floor — so they build against this repo's ZMK-main pin. Bump the SHAs in
 `west.yml` to move forward, then re-run `just firmware west-update` + a pristine
 build.
 
+`config/ergogenesis.keymap` does not use either module yet; they are pinned for
+keymap work that is still on branches.
+
 - **[zmk-unicode](https://github.com/urob/zmk-unicode)** — Unicode input via the
   `&uc` behavior. Type code points directly (`&uc 0xE4 0xC4` → `ä`/`Ä`) or with
   language macros (`&uc UC_DE_AE`). Supports six input systems (macOS, Linux,
-  Linux-alt, WinCompose, Windows-Alt, Emacs) with **runtime switching** — the
-  keymap sets a boot default via `UC_DEFAULT` / `default-mode` and the
-  `&uc UC_SET_MACOS` / `&uc UC_SET_LINUX` keys on the `LY_CTL` layer flip it
-  live (no host-OS auto-detection exists in ZMK; this is the switch). macOS
-  needs the "Unicode Hex Input" keyboard enabled.
+  Linux-alt, WinCompose, Windows-Alt, Emacs) with **runtime switching**: a
+  keymap sets a boot default via `default-mode` and binds
+  `&uc UC_SET_MACOS` / `&uc UC_SET_LINUX` keys to flip it live (ZMK cannot
+  detect the host OS). macOS needs the "Unicode Hex Input" keyboard enabled.
 
 - **[zmk-helpers](https://github.com/urob/zmk-helpers)** — convenience macros for
   terser keymaps: `ZMK_COMBO`, `ZMK_MACRO`, `ZMK_HOLD_TAP`, `ZMK_MOD_MORPH`,
   `ZMK_LAYER`, and standardized key-position labels (`LT0`…`RH2`, `KEYS_L`,
-  `KEYS_R`, `THUMBS`). Included via `#include "zmk-helpers/helper.h"`. The custom
+  `KEYS_R`, `THUMBS`). Include it with `#include "zmk-helpers/helper.h"`. The custom
   shield keeps a local snapshot of the module's standard `36.h` position labels
   so it remains self-contained. The module's `unicode-chars/*.dtsi` are
   deprecated in favor of the zmk-unicode module above.

@@ -103,7 +103,7 @@ The Choc hotswap socket bridges the switch's central hole and a side hole on
 the north side of each key. On this reversible footprint the socket sits
 bottom-west when populated on the front and bottom-east when populated on the
 back. Rather than generate two mirrored bases, the base uses one symmetric
-12x5mm slot per key that covers **both** positions, so a single base works
+19x8mm slot per key that covers **both** positions, so a single base works
 for either side (and for both halves of a split where one PCB is flipped).
 
 The slot size/position is controlled by `socket_cutout_w`, `socket_cutout_h`,

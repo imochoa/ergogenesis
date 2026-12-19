@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"
 # dependencies = [
 #     "cadquery>=2.4",
 #     "typer>=0.12",
@@ -55,24 +55,12 @@ def _load_dxf_wires(path: Path) -> list[cq.Wire]:
 
 def _make_solid(wires: list[cq.Wire], height: float) -> cq.Compound:
     # Create faces from wires, pick largest as base, cut others as holes, extrude
-    faces = []
-    for w in wires:
-        try:
-            f = cq.Face.makeFromWires(w)
-            faces.append(f)
-        except Exception:
-            pass
-    if not faces:
-        raise RuntimeError("No faces could be created from wires")
-    faces.sort(key=lambda f: f.Area(), reverse=True)  # type: ignore[attr-defined]
+    faces = [cq.Face.makeFromWires(w) for w in wires]
+    faces.sort(key=lambda f: f.Area(), reverse=True)
     base = faces[0]
     solid = cq.Workplane("XY").add(base).extrude(height)
     for hf in faces[1:]:
-        try:
-            hole = cq.Workplane("XY").add(hf).extrude(height)
-            solid = solid.cut(hole)
-        except Exception:
-            pass
+        solid = solid.cut(cq.Workplane("XY").add(hf).extrude(height))
     return solid
 
 
