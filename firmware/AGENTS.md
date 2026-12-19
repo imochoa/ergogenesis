@@ -10,9 +10,9 @@ firmware/
 ├── config/                 ZMK keymap + board/shield definitions (the west manifest root)
 │   ├── west.yml            west manifest (pins ZMK main @ a fixed commit → Zephyr 4.1)
 │   ├── ergogenesis.conf    board-level Kconfig config
+│   ├── ergogenesis.keymap  keymap layers + combos + behaviors (THE keymap)
 │   └── boards/shields/ergogenesis/
 │       ├── ergogenesis.dtsi     kscan GPIO mapping + matrix transform (THE pin map)
-│       ├── ergogenesis.keymap   keymap layers + combos + behaviors
 │       ├── ergogenesis_left.overlay / _right.overlay   per-half overlays
 │       ├── 36.h                 key-position label macros (LT0..RH2)
 │       ├── helper.h             combo/macro helper macros

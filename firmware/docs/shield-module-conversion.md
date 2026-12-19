@@ -36,7 +36,7 @@ firmware/
 │   ├── ergogenesis.keymap          # keymap OVERRIDE (edited here); includes
 │   │                               #   boards/shields/ergogenesis/{36,helper}.h (relative to config/)
 │   └── boards/shields/ergogenesis/ # <-- THIS dir triggers the deprecation
-│       ├── ergogenesis.zmk.yml  ergogenesis.dtsi  ergogenesis.keymap (fallback)
+│       ├── ergogenesis.zmk.yml  ergogenesis.dtsi
 │       ├── ergogenesis_left.overlay  ergogenesis_right.overlay
 │       ├── 36.h  helper.h  ergogenesis.conf
 │       └── Kconfig.shield  Kconfig.defconfig
@@ -121,10 +121,6 @@ of preference:
   (e.g. a `zephyr_include_directories()` in a shield `CMakeLists.txt`, or an
   `-I` in the build args) and switch to `#include <36.h>` / `<helper.h>`. Needs
   verifying that the shield `CMakeLists.txt` is picked up for a shield build.
-
-The **fallback** shield keymap (`…/boards/shields/ergogenesis/ergogenesis.keymap`)
-keeps its colocated `#include "./36.h"` — it sits next to the headers, so it is
-unaffected by the move.
 
 ## Verification
 

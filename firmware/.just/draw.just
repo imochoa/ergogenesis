@@ -7,7 +7,6 @@ set shell := ["bash", "-euco", "pipefail"]
 draw := justfile_dir() / "draw"
 outputs := justfile_dir() / "outputs"
 config := justfile_dir() / "config"
-# keymap_file := config / "boards/shields/ergogenesis/ergogenesis.keymap"
 keymap_file := config / "ergogenesis.keymap"
 
 # keymap-drawer ships a `keymap` CLI (PyPI package `keymap-drawer`, so `--from`).
