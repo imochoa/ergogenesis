@@ -31,7 +31,6 @@ ergogenesis/
 │   │   │   └── pcbs/shield-pcb.kicad_pcb
 │   │   └── schema.json          Ergogen config JSON schema
 │   ├── package.json         pnpm scripts: ergogen:build, ergogen:watch
-│   ├── build.sh / rebuild.sh  podman-based ergogen+kicad+freerouting pipeline
 │   └── justfile             ergogen + kicad recipes (run via `just hardware <recipe>`)
 ├── firmware/               ← all ZMK firmware work
 │   ├── config/             ZMK keymap + board/shield definitions

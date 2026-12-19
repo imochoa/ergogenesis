@@ -27,7 +27,6 @@ firmware/
 ├── justfile                firmware recipes (run via `just firmware <recipe>` from root)
 ├── flake.nix               nix dev shell (Zephyr SDK + toolchain) — NOT used by the devcontainer
 ├── .envrc                  direnv entry point for the nix shell
-├── script.sh               old standalone build script (reference only)
 ├── zmk/                    west-managed ZMK source (gitignored, ~21 entries)
 ├── zephyr/                 west-managed Zephyr source (gitignored, ~45 entries)
 ├── modules/                west-managed HAL modules (gitignored, ~37 repos)

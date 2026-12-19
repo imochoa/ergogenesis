@@ -24,8 +24,6 @@ hardware/
 │   └── schema.json          Ergogen config JSON schema (referenced by the $schema line)
 ├── package.json             pnpm project: ergogen:build, ergogen:watch scripts
 ├── .npmrc                   allows ergogen's exotic `hull` git subdep under pnpm 10
-├── build.sh / rebuild.sh    podman-based ergogen + kicad8_auto + freerouting pipeline
-├── bak.script.sh            backup of old build script
 ├── justfile                 ergogen + kicad recipes (run via `just hardware <recipe>`)
 └── pcb*.pdf                 exported PCB PDFs (gitignored)
 ```
