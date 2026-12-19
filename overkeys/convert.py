@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import re
 import shutil
 from pathlib import Path
@@ -101,13 +100,11 @@ def _fail(message: str, *args: object) -> typer.Exit:
 
 def parse_keymap() -> dict:
     """Run keymap-drawer on the ZMK keymap and return its parsed YAML."""
-    # The nix dev shell's PYTHONPATH breaks uvx's interpreter (see draw.just).
-    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     try:
         out = sh.uvx(
             "--from", "keymap-drawer", "keymap",
             "-c", str(DRAW_CONFIG), "parse", "-z", str(KEYMAP),
-            _tty_out=False, _cwd=str(REPO), _env=env,
+            _tty_out=False, _cwd=str(REPO),
         )  # fmt: skip
     except sh.CommandNotFound:
         raise _fail("uvx not found on PATH; install uv first.")

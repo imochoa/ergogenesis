@@ -25,8 +25,6 @@ firmware/
 │   └── draw.just           keymap-drawer recipes (SVG/PDF layout rendering)
 ├── draw/                   keymap layout rendering config + intermediate YAML
 ├── justfile                firmware recipes (run via `just firmware <recipe>` from root)
-├── flake.nix               nix dev shell (Zephyr SDK + toolchain) — NOT used by the devcontainer
-├── .envrc                  direnv entry point for the nix shell
 ├── zmk/                    west-managed ZMK source (gitignored, ~21 entries)
 ├── zephyr/                 west-managed Zephyr source (gitignored, ~45 entries)
 ├── modules/                west-managed HAL modules (gitignored, ~37 repos)
@@ -134,8 +132,6 @@ those definitions live under `zmk/app/module/boards/nicekeyboards/nice_nano/`
 - The `outputs/*.uf2` files are gitignored; `outputs/base.svg` and `outputs/base.pdf` are tracked. Run `just firmware build-all` to regenerate firmware and `just firmware draw draw-pdf` to regenerate the layout.
 - `zmk/`, `zephyr/`, `modules/`, `optional/`, `.build/`, `.west/`, `tools/` are all
   gitignored (west-managed or build artifacts).
-- The nix flake (`flake.nix`) provides a local Zephyr toolchain for non-devcontainer
-  builds but is not the primary path. The devcontainer is.
 - `just ci` creates a dedicated, labeled devcontainer, runs `build-all` inside
   it, and removes it on success, failure, or cancellation. The workspace caches
   remain in bind mounts. It publishes all outputs under
