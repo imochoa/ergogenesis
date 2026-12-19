@@ -7,16 +7,17 @@ set shell := ["bash", "-euco", "pipefail"]
 fw := justfile_dir()
 out := fw / "outputs"
 
-# Reset both halves.
+# Reset both halves. The half name makes the two calls differ: just runs a
+# dependency only once per identical argument set.
 [no-cd]
-reset-firmware: (_flash_one "settings_reset-nice_nano-zmk.uf2") (_flash_one "settings_reset-nice_nano-zmk.uf2")
+reset-firmware: (_flash_one "settings_reset-nice_nano-zmk.uf2" "left") (_flash_one "settings_reset-nice_nano-zmk.uf2" "right")
 
 # Flash left then right.
 [no-cd]
-firmware: (_flash_one "ergogenesis_left-nice_nano-zmk.uf2") (_flash_one "ergogenesis_right-nice_nano-zmk.uf2")
+firmware: (_flash_one "ergogenesis_left-nice_nano-zmk.uf2" "left") (_flash_one "ergogenesis_right-nice_nano-zmk.uf2" "right")
 
 [no-cd]
-_flash_one firmware:
+_flash_one firmware half:
     #!/usr/bin/env bash
     set -euxo pipefail
 
@@ -36,7 +37,7 @@ _flash_one firmware:
     uf2="{{ out }}/${firmware}"
     [ ! -f "${uf2}" ] && exit 1
 
-    printf "Bootloader ${firmware}\n"
+    printf 'Bootloader %s half: %s\n' "{{ half }}" "${firmware}"
     rm -rf "${ts}" && touch "${ts}"
     res=""
     while [[ -z ${res} ]]; do
