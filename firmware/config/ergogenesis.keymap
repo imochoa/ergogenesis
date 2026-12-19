@@ -30,7 +30,7 @@
 
 // OverKeys layer indicators (see overkeys/README.md). The host overlay cannot
 // see ZMK layers, so a layer-tap also holds a trigger key while its layer is
-// active. Keep in sync with TRIGGERS in overkeys/convert.py. macOS only
+// active. overkeys/convert.py reads the OVK_* key from here. macOS only
 // reports F1-F20, so F21-F24 cannot be used as triggers.
 //
 // Off by default. Enable with `just firmware build-firmware-overkeys`, which
