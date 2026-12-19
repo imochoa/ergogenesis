@@ -11,7 +11,7 @@
   "type": "module",
   "packageManager": "pnpm@10.33.2",
   "scripts": {
-    "ergogen:build": "ergogen --clean -o ergogen/output ergogen",
+    "ergogen:build": "ergogen -o ergogen/output ergogen",
     "ergogen:watch": "nodemon --ext .js,.yaml --watch ergogen/footprints --watch ergogen/config.yaml --exec pnpm run ergogen:build"
   },
   "dependencies": {
