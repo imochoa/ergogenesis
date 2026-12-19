@@ -51,8 +51,20 @@ devc-build:
       --docker-path podman \
       --docker-compose-path podman-compose
 
+# Start the devcontainer, or reuse it when it already exists.
+
 # [group('host')]
 devc-up:
+    devcontainer up \
+      --workspace-folder "{{ fw }}" \
+      --docker-path podman \
+      --docker-compose-path podman-compose
+    podman ps --last 1
+
+# Recreate the devcontainer; needed after changing .devcontainer/ (devc-up reuses the old one).
+
+# [group('host')]
+devc-rebuild:
     devcontainer up \
       --workspace-folder "{{ fw }}" \
       --docker-path podman \

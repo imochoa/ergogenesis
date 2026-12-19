@@ -39,7 +39,8 @@ firmware/
 All builds run inside the podman devcontainer. From the repo root:
 
 ```bash
-just firmware devc-up              # start the devcontainer (builds image if needed)
+just firmware devc-up              # start the devcontainer, or reuse the existing one
+just firmware devc-rebuild         # recreate it after changing .devcontainer/
 just firmware west-init            # one-time: west init --local config
 just firmware west-update          # one-time (slow): clones zmk + zephyr + ~37 modules
 just firmware build-all            # build left + right + settings_reset .uf2 files
