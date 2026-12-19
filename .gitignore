@@ -35,6 +35,9 @@ Thumbs\.db
 /hardware/ergogen/freerouting/
 /hardware/ergogen/manual/\.history/
 /hardware/ergogen/manual/gerbers/
+# KiCad per-machine cache and per-user window state
+/hardware/ergogen/manual/fp-info-cache
+/hardware/ergogen/manual/*\.kicad_prl
 
 # javascript
 node_modules

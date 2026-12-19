@@ -31,12 +31,12 @@ layers:
   - ','
   - .
   - /
-  - Y
+  - F17
   - {t: BKSP, h: Symbols}
   - Del
   - Tab
   - {t: Spc, h: Numbers}
-  - Y
+  - F10
   Symbols:
   - '!'
   - '@'
@@ -56,7 +56,7 @@ layers:
   - ''
   - {t: (, h: Gui}
   - {t: ), h: Ctrl}
-  - {t: /, h: Alt}
+  - {t: \, h: Alt}
   - {t: ENTER, h: RSHIFT}
   - '~'
   - ''
