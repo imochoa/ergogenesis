@@ -228,38 +228,9 @@ cq-compare:
     uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
         "{{ ergogen }}/output/cases/case.stl" "{{ ergogen }}/output/cases/case_cq.stl"
 
+# Build everything once, then compare JSCAD vs CadQuery outputs.
 [group('cadquery')]
-cq-iterate:
-    # Build everything once, then compare JSCAD vs CadQuery outputs
-    just ergogen-build
-    # switch plate
-    uv run "{{ ergogen }}/cadquery/extrude_dxf.py" \
-        --dxf "{{ ergogen }}/output/outlines/switch_plate_ol.dxf" \
-        --height $(rg '^\s*plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --out-step "{{ ergogen }}/output/cases/switch_plate_cq.step" \
-        --out-stl "{{ ergogen }}/output/cases/switch_plate_cq.stl"
-    # bottom plate
-    uv run "{{ ergogen }}/cadquery/extrude_dxf.py" \
-        --dxf "{{ ergogen }}/output/outlines/bottom_plate_ol.dxf" \
-        --height $(rg '^\s*bottom_plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --out-step "{{ ergogen }}/output/cases/bottom_plate_cq.step" \
-        --out-stl "{{ ergogen }}/output/cases/bottom_plate_cq.stl"
-    # case
-    uv run "{{ ergogen }}/cadquery/build_case.py" \
-        --dxf-dir "{{ ergogen }}/output/outlines" \
-        --bottom-th $(rg '^\s*bottom_plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --standoff-h $(rg '^\s*standoff_height:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --wall-h $(rg '^\s*wall_height:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
-        --out-step "{{ ergogen }}/output/cases/case_cq.step" \
-        --out-stl "{{ ergogen }}/output/cases/case_cq.stl"
-    # Generate JSCAD STLs and compare
-    just ergogen-stl-from-jscad
-    uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/switch_plate.stl" "{{ ergogen }}/output/cases/switch_plate_cq.stl"
-    uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/bottom_plate.stl" "{{ ergogen }}/output/cases/bottom_plate_cq.stl"
-    uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
-        "{{ ergogen }}/output/cases/case.stl" "{{ ergogen }}/output/cases/case_cq.stl"
+cq-iterate: cq-build-plates cq-build-case cq-compare
 
 [group('ci')]
 just-check:
