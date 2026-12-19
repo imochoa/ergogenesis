@@ -126,6 +126,6 @@ Recipes (run from repo root):
 just hardware cq-build-plates  # DXF → STEP/STL for switch + bottom plates
 just hardware cq-build-case    # DXF → STEP/STL for full case (base+walls+standoffs minus holes/cutouts)
 just hardware cq-compare       # compare JSCAD vs CadQuery meshes
-just hardware cq-iterate       # build everything once, then compare
+just hardware cq-iterate       # cq-build-plates + cq-build-case + cq-compare
 ```
 

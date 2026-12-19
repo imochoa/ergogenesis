@@ -228,7 +228,7 @@ cq-compare:
     uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
         "{{ ergogen }}/output/cases/case.stl" "{{ ergogen }}/output/cases/case_cq.stl"
 
-# Build everything once, then compare JSCAD vs CadQuery outputs.
+# Build the CadQuery plates and case, then compare them with the JSCAD outputs.
 [group('cadquery')]
 cq-iterate: cq-build-plates cq-build-case cq-compare
 
