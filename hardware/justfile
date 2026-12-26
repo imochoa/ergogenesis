@@ -74,6 +74,28 @@ kicad-checks:
     # kicad-cli sch check "{{ ergogen }}/schematic/ergogenesis.kicad_sch"
     # kicad-cli pcb check "{{ ergogen }}/output/pcb/ergogenesis.kicad_pc"
 
+keep-routing := ergogen / "routing" / "keep_routing.py"
+routes := ergogen / "routing" / "shield-pcb.routes.json"
+generated-pcb := ergogen / "output" / "pcbs" / "shield-pcb.kicad_pcb"
+routed-pcb := ergogen / "manual" / "shield-pcb.kicad_pcb"
+
+# Save the tracks and vias of the routed board to routing/shield-pcb.routes.json.
+# Run this BEFORE rebuilding: tracks drawn by footprints are recognised by
+
+# comparing against the generated board the routed one was made from.
+[group('kicad')]
+pcb-routes-save pcb=routed-pcb:
+    uv run "{{ keep-routing }}" save "{{ pcb }}" --baseline "{{ generated-pcb }}" --out "{{ routes }}"
+
+# Re-apply the saved routes to the generated board. Overwrites `out`.
+[group('kicad')]
+pcb-routes-apply out=routed-pcb:
+    uv run "{{ keep-routing }}" apply "{{ routes }}" "{{ generated-pcb }}" --out "{{ out }}"
+
+# Rebuild the PCB and keep the routing: save routes, run ergogen, re-apply.
+[group('kicad')]
+pcb-reroute: pcb-routes-save ergogen-build pcb-routes-apply
+
 # Run DRC with AISLER manufacturer rules.
 # Profiles: aisler-2L-simple, aisler-2L-hd (default), aisler-4L-hd
 

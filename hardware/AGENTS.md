@@ -21,6 +21,7 @@ hardware/
 │   │   ├── cases/*.jscad
 │   │   └── pcbs/shield-pcb.kicad_pcb
 │   ├── manual/              hand-edited KiCad work (routing, gerbers)
+│   ├── routing/             keep_routing.py + saved routes (re-applied after a rebuild)
 │   └── schema.json          Ergogen config JSON schema (referenced by the $schema line)
 ├── package.json             pnpm project: ergogen:build, ergogen:watch scripts
 ├── .npmrc                   allows ergogen's exotic `hull` git subdep under pnpm 10
@@ -41,6 +42,7 @@ just hardware visualize-dxf     # preview a generated outline (DXF)
 just hardware kicad-checks      # DRC on the generated PCB
 just hardware kicad-drc-aisler  # DRC with AISLER manufacturer rules
 just hardware kicad-freerouting-gui  # autoroute via Freerouting
+just hardware pcb-reroute       # rebuild the PCB and re-apply the saved routing
 just hardware kicad-export-pdf  # front/back PDFs of the PCB
 just hardware kicad-export-3d step  # 3D export (step/stl/glb/...)
 just hardware ergogen-stl-from-jscad  # convert case .jscad → .stl
@@ -103,6 +105,38 @@ KiCad → Preferences → Configure Paths... → Add
 6. In KiCad: `File > Import > Specctra Session` to pull routes back in.
 7. `just hardware kicad-checks` — DRC.
 8. `just hardware kicad-export-pdf` — front/back PDFs for visual check.
+
+### Keeping the routing across rebuilds
+
+Ergogen regenerates the whole `.kicad_pcb`, so tracks are lost on every build.
+`ergogen/routing/keep_routing.py` saves them and puts them back:
+
+```bash
+just hardware pcb-reroute        # save routes → ergogen-build → re-apply
+# or step by step:
+just hardware pcb-routes-save    # manual/shield-pcb.kicad_pcb → routing/shield-pcb.routes.json
+just hardware ergogen-build
+just hardware pcb-routes-apply   # output/pcbs/ + routes → manual/shield-pcb.kicad_pcb
+```
+
+- `routing/shield-pcb.routes.json` is tracked: one track per line, nets by
+  name, so routing changes show up in `git diff`.
+- Tracks keep their saved coordinates. Whatever sat on a footprint you moved is
+  now stale: run DRC (`just hardware kicad-drc-aisler`), fix it in KiCad, save
+  the routes again. Tracks on a net that no longer exists are dropped and
+  listed.
+- Tracks drawn by footprints (the reversible MCU, JST) are left out of the
+  routes file because Ergogen regenerates them. They are recognised by comparing
+  against `output/pcbs/shield-pcb.kicad_pcb`, so save the routes before
+  rebuilding (`pcb-reroute` does this in the right order).
+- `pcb-routes-apply` overwrites `manual/shield-pcb.kicad_pcb` with the
+  regenerated board plus routes. Zones come back unfilled (press B in KiCad);
+  teardrops and anything else drawn by hand in KiCad is not carried over.
+
+Other ways to do this, not used here: the `router` footprint plus KiCad plugin
+from [yanshay/ergogen-stuff](https://github.com/yanshay/ergogen-stuff) stores
+traces in `config.yaml` relative to a point (they move with the key), and
+ceoloide's corney-island keeps a `*_manually_routed.kicad_pcb` beside the build.
 
 ## Conventions
 
