@@ -89,3 +89,18 @@ simpler and less fragile.
   intervals; the reported level must not jump to 0% or 100%.
 - Verify both local and peripheral battery values on the central half.
 - Repeat while charging over USB and after suspend/resume.
+
+## No mounting hole in the top right
+
+Status: open
+
+The routed board (`hardware/ergogen/manual/shield-pcb.kicad_pcb`) has three
+mounting holes. A fourth screw zone, `mountscrew_top_right`, was added to
+`config.yaml` after routing, at the midpoint of `inner_top` and `inner_home`
+shifted `[+10, 0]` (board coordinates 232 / 113.36). On the routed board the
+`middle_home` and `ring_top` tracks cross that spot, so the hole cannot be
+drilled into a board that already exists.
+
+The zone was removed again so that the case and the plates match the board.
+For the next revision: add the zone back, then move those two tracks around
+the hole when routing.

@@ -3,8 +3,6 @@ function _case_base_ol_extrude_2_outline_fn(){
 .subtract(
     CAG.circle({"center":[234.9371581,-154.6627043],"radius":1.5})
 .union(
-    CAG.circle({"center":[232,-113.3575],"radius":1.5})
-).union(
     CAG.circle({"center":[172.5,-152],"radius":1.5})
 ).union(
     CAG.circle({"center":[160,-108.5333333],"radius":1.5})
@@ -23,8 +21,6 @@ function _wall_ring_ol_extrude_9_outline_fn(){
 function _standoff_ol_extrude_4_outline_fn(){
     return CAG.circle({"center":[234.9371581,-154.6627043],"radius":2.5})
 .union(
-    CAG.circle({"center":[232,-113.3575],"radius":2.5})
-).union(
     CAG.circle({"center":[172.5,-152],"radius":2.5})
 ).union(
     CAG.circle({"center":[160,-108.5333333],"radius":2.5})
@@ -35,8 +31,6 @@ function _standoff_ol_extrude_4_outline_fn(){
 function _holes_ol_extrude_9_outline_fn(){
     return CAG.circle({"center":[234.9371581,-154.6627043],"radius":1.5})
 .union(
-    CAG.circle({"center":[232,-113.3575],"radius":1.5})
-).union(
     CAG.circle({"center":[172.5,-152],"radius":1.5})
 ).union(
     CAG.circle({"center":[160,-108.5333333],"radius":1.5})

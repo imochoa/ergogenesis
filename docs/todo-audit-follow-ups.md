@@ -30,6 +30,10 @@ PR #30 fixed the audit findings on `master`. These points are still open.
 
 - [ ] `just firmware flash reset-firmware` with both halves. Only a dry run
       was checked; it must now ask for the left half and then the right half.
+- [ ] `just firmware flash firmware` after the change to its wait loop: it
+      must accept a half that is already in its bootloader, and wait for that
+      half to reboot before it asks for the next one. Only simulated with a
+      scratch folder in place of `/Volumes`.
 - [ ] `just firmware build-settings-reset-firmware`. The audit branch built
       the left and right firmware only.
 - [ ] `just firmware devc-rebuild`. It is the old `devc-up` command under a

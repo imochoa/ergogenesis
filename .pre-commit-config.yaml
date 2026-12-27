@@ -38,6 +38,20 @@ repos:
         pass_filenames: false
         files: ^(?:hardware/ergogen/config\.yaml|firmware/config/boards/shields/ergogenesis/ergogenesis(?:\.dtsi|_right\.overlay))$
 
+      - id: routed-board
+        name: routed board (generated PCB vs manual routing)
+        entry: python3 hardware/ergogen/check_routed_board.py
+        language: system
+        pass_filenames: false
+        files: ^hardware/ergogen/(?:output/pcbs|manual)/shield-pcb\.kicad_pcb$
+
+      - id: mirror-stl
+        name: STL mirror self-check
+        entry: python3 hardware/ergogen/mirror_stl_x.py --self-check
+        language: system
+        pass_filenames: false
+        files: ^hardware/ergogen/mirror_stl_x\.py$
+
       # - id: firmware-zmk-build
       #   name: firmware ZMK build (Podman devcontainer)
       #   entry: bash -c 'cd firmware && just ci'

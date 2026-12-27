@@ -269,6 +269,8 @@
 		// {{{1 [3] LY_CTL
 		ctl_layer {
 			display-name = "Control";
+			// &studio_unlock does nothing while CONFIG_ZMK_STUDIO_LOCKING=n
+			// (ergogenesis.conf); the two keys are kept for when locking is on.
 			bindings = <
 //        ┌────────────────┬──────────┬──────────┬──────────┬──────┐   ┌──────┬─────┬─────┬─────┬────────────────┐
 //        │                │          │          │          │      │   │      │     │     │     │ &studio_unlock │

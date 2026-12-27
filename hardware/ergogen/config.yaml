@@ -216,18 +216,6 @@ points:
       key.tags:
         - screw
         - helper
-    mountscrew_top_right:
-      anchor:
-        ref.aggregate.parts:
-          [
-            grid-zn_inner_top,
-            grid-zn_inner_home,
-          ]
-        shift: [+10, 0]
-      # columns.screw.key.tags: [screw]
-      key.tags:
-        - screw
-        - helper
     # mountscrew_bottom_right:
     #   anchor:
     #     ref.aggregate.parts:

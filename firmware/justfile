@@ -23,11 +23,11 @@ _default:
 
 # Passthrough to root for hardware recipes (just hardware <recipe>).
 hardware +args:
-    cd "{{ fw }}/../hardware" && just {{ args }}
+    cd "{{ fw }}/../hardware" && just "$@"
 
 # Passthrough to root for root-level recipes.
 root +args:
-    cd "{{ fw }}/.." && just {{ args }}
+    cd "{{ fw }}/.." && just "$@"
 
 # [group('host')]
 devc-exec +recipe:
@@ -39,9 +39,9 @@ devc-exec +recipe:
         --workspace-folder "{{ fw }}" \
         --docker-path podman \
         --docker-compose-path podman-compose \
-        -- bash -lc 'just "$@"' _ {{ recipe }}
+        -- bash -lc 'just "$@"' _ "$@"
     else
-      bash -c 'just "$@"' _ {{ recipe }}
+      bash -c 'just "$@"' _ "$@"
     fi
 
 # [group('host')]

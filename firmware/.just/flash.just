@@ -23,12 +23,6 @@ _flash_one firmware half:
 
     firmware="{{ firmware }}"
 
-    tmpdir=$(mktemp -d)
-    trap 'popd && rm -rf "${tmpdir}"' EXIT
-    pushd "${tmpdir}" > /dev/null
-    # timestamp file
-    ts="${tmpdir}/ts"
-
     # ref: https://github.com/lilyinstarlight/zmk-nix/blob/f02a78c8c06d283ea1399c14aaec308bfb77dc1b/nix/flash.nix#L8
     # TODO: check for darwin
     # kb_dir="/media/$USER"
@@ -38,15 +32,24 @@ _flash_one firmware half:
     [ ! -f "${uf2}" ] && exit 1
 
     printf 'Bootloader %s half: %s\n' "{{ half }}" "${firmware}"
-    rm -rf "${ts}" && touch "${ts}"
     res=""
     while [[ -z ${res} ]]; do
       printf "."
       sleep 1
-      # only accept UF2 bootloader volumes (they contain INFO_UF2.TXT)
-      res=$(find "${kb_dir}" -mindepth 1 -maxdepth 1 -type d  -newer "${ts}" -exec sh -c 'test -f "$1/INFO_UF2.TXT"' _ {} \; -print);
+      # Only accept UF2 bootloader volumes (they contain INFO_UF2.TXT). One that
+      # is already mounted counts: the half may be in its bootloader beforehand.
+      res=$(find "${kb_dir}" -mindepth 1 -maxdepth 1 -type d -exec sh -c 'test -f "$1/INFO_UF2.TXT"' _ {} \; -print);
     done
     bl_dir=$(head -n 1 <<< "${res}" )
     : sudo is required in macOS to not get a permission error copying to the removable drive...
     : could not copy extended attributes permission denied, use rsync
     sudo rsync -azP --no-owner --no-group "${uf2}" "${bl_dir}/"
+
+    : The board reboots and its volume disappears once it accepts the image.
+    : Wait for that, so the next half is never copied to this one.
+    for _ in $(seq 30); do
+      [ -d "${bl_dir}" ] || exit 0
+      sleep 1
+    done
+    printf '%s is still mounted after 30 s: the board did not accept %s\n' "${bl_dir}" "${firmware}" >&2
+    exit 1

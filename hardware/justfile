@@ -17,30 +17,30 @@ _default:
 
 # Passthrough to root for firmware recipes (just firmware <recipe>).
 firmware +args:
-    cd "{{ hw }}/../firmware" && just {{ args }}
+    cd "{{ hw }}/../firmware" && just "$@"
 
 # Passthrough to root for root-level recipes.
 root +args:
-    cd "{{ hw }}/.." && just {{ args }}
+    cd "{{ hw }}/.." && just "$@"
 
 [group('ergogen')]
 setup:
-    cd "{{ hw }}" && pnpm install
+    cd "{{ hw }}" && bun install
 
 [group('ergogen')]
 ergogen-build:
-    cd "{{ hw }}" && pnpm run ergogen:build
+    cd "{{ hw }}" && bun run ergogen:build
 
 [group('ergogen')]
 ergogen-watch:
-    cd "{{ hw }}" && pnpm run ergogen:watch
+    cd "{{ hw }}" && bun run ergogen:watch
 
 # Export every JSCAD case file to STL.
 [group('ergogen')]
 ergogen-stl-from-jscad:
-    cd "{{ hw }}" && npx @jscad/cli@1 ergogen/output/cases/case.jscad -of stla -o ergogen/output/cases/case.stl
-    cd "{{ hw }}" && npx @jscad/cli@1 ergogen/output/cases/bottom_plate.jscad -of stla -o ergogen/output/cases/bottom_plate.stl
-    cd "{{ hw }}" && npx @jscad/cli@1 ergogen/output/cases/switch_plate.jscad -of stla -o ergogen/output/cases/switch_plate.stl
+    cd "{{ hw }}" && bunx @jscad/cli@1 ergogen/output/cases/case.jscad -of stla -o ergogen/output/cases/case.stl
+    cd "{{ hw }}" && bunx @jscad/cli@1 ergogen/output/cases/bottom_plate.jscad -of stla -o ergogen/output/cases/bottom_plate.stl
+    cd "{{ hw }}" && bunx @jscad/cli@1 ergogen/output/cases/switch_plate.jscad -of stla -o ergogen/output/cases/switch_plate.stl
 
 # Build the case STL for both halves (left + mirrored right).
 [group('ergogen')]
@@ -66,20 +66,22 @@ visualize-dxf dxf-file=(ergogen / "output/outlines/stack_ol.dxf"):
     # watchexec -e dxf -w "{{ ergogen }}/output/outlines" -- uv tool run 'ezdxf[draw]' view "{{ dxf-file }}"
     watchexec -r -w "{{ ergogen }}/output/outlines" 'uv tool run "ezdxf[draw]" view "{{ dxf-file }}"'
 
-kicad-pcb := "shield-pcb"
+# The hand-routed board: the one that gets checked, exported and ordered.
 
+routed-pcb := ergogen / "manual/shield-pcb.kicad_pcb"
+
+# Check that the routed board (manual/) still has the footprints, positions and
+# pad nets of the generated one (output/pcbs). Also runs as a pre-commit hook.
 [group('kicad')]
-kicad-checks:
-    kicad-cli pcb drc "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
-    # kicad-cli sch check "{{ ergogen }}/schematic/ergogenesis.kicad_sch"
-    # kicad-cli pcb check "{{ ergogen }}/output/pcb/ergogenesis.kicad_pc"
+kicad-check-routed:
+    python3 "{{ ergogen }}/check_routed_board.py"
 
 # Run DRC with AISLER manufacturer rules.
 # Profiles: aisler-2L-simple, aisler-2L-hd (default), aisler-4L-hd
 
 # Rules from ergogen/drc/*.kicad_dru (downloaded from AislerHQ/aisler-support).
 [group('kicad')]
-kicad-drc-aisler profile="aisler-2L-hd" pcb=(ergogen / "manual/shield-pcb.kicad_pcb"):
+kicad-drc-aisler profile="aisler-2L-hd" pcb=routed-pcb:
     #!/usr/bin/env python3
     import json, shutil, os, subprocess, sys
 
@@ -141,7 +143,7 @@ kicad-drc-aisler profile="aisler-2L-hd" pcb=(ergogen / "manual/shield-pcb.kicad_
 #   KiCad exports the zone outline as a Specctra `plane` regardless of fill
 #   state, so leave the zone unfilled, route, import the .ses, then fill in
 
-# KiCad and run DRC (`just kicad-checks`).
+# KiCad and run DRC (`just kicad-drc-aisler`).
 [group('kicad')]
 kicad-freerouting-gui:
     # nix-shell -p freerouting --run 'freerouting'
@@ -153,7 +155,6 @@ kicad-freerouting-gui:
         -di "{{ ergogen }}/manual/" \
         -inc GND \
         -mt 1 \
-        --router.optimizer.max_threads=0 \
         -us global \
         -oit 0
 
@@ -171,7 +172,7 @@ kicad-export-3d format="step":
         -o "{{ ergogen }}/output/pcbs/shield-pcb.{{ format }}" \
         -D ERGOGEN_3DMODELS="{{ ergogen }}/3dmodels" \
         --force \
-        "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
+        "{{ routed-pcb }}"
 
 [group('kicad')]
 kicad-export-pdf:
@@ -181,21 +182,20 @@ kicad-export-pdf:
         --output "{{ hw }}/pcb-FRONT.pdf" \
         --black-and-white \
         --include-border-title \
-        "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
+        "{{ routed-pcb }}"
     # back
     kicad-cli pcb export pdf \
         -l B.Cu,B.Adhesive,B.Paste,B.Silkscreen,B.Mask,B.Courtyard,B.Fab,Edge.Cuts \
         --output "{{ hw }}/pcb-BACK.pdf" \
         --black-and-white \
         --include-border-title \
-        "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
+        "{{ routed-pcb }}"
 
 # -----------------------------------------------------------------------------
 # CadQuery: build STEP/STL from DXF and compare vs JSCAD
 # -----------------------------------------------------------------------------
 [group('cadquery')]
-cq-build-plates:
-    just ergogen-build
+cq-build-plates: ergogen-build
     uv run "{{ ergogen }}/cadquery/extrude_dxf.py" \
         --dxf "{{ ergogen }}/output/outlines/switch_plate_ol.dxf" \
         --height $(rg '^\s*plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
@@ -208,8 +208,7 @@ cq-build-plates:
         --out-stl "{{ ergogen }}/output/cases/bottom_plate_cq.stl"
 
 [group('cadquery')]
-cq-build-case:
-    just ergogen-build
+cq-build-case: ergogen-build
     uv run "{{ ergogen }}/cadquery/build_case.py" \
         --dxf-dir "{{ ergogen }}/output/outlines" \
         --bottom-th $(rg '^\s*bottom_plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
@@ -219,8 +218,7 @@ cq-build-case:
         --out-stl "{{ ergogen }}/output/cases/case_cq.stl"
 
 [group('cadquery')]
-cq-compare:
-    just ergogen-stl-from-jscad
+cq-compare: ergogen-stl-from-jscad
     uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
         "{{ ergogen }}/output/cases/switch_plate.stl" "{{ ergogen }}/output/cases/switch_plate_cq.stl"
     uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
