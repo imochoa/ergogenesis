@@ -66,13 +66,9 @@ visualize-dxf dxf-file=(ergogen / "output/outlines/stack_ol.dxf"):
     # watchexec -e dxf -w "{{ ergogen }}/output/outlines" -- uv tool run 'ezdxf[draw]' view "{{ dxf-file }}"
     watchexec -r -w "{{ ergogen }}/output/outlines" 'uv tool run "ezdxf[draw]" view "{{ dxf-file }}"'
 
-kicad-pcb := "shield-pcb"
+# The hand-routed board: the one that gets checked, exported and ordered.
 
-[group('kicad')]
-kicad-checks:
-    kicad-cli pcb drc "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
-    # kicad-cli sch check "{{ ergogen }}/schematic/ergogenesis.kicad_sch"
-    # kicad-cli pcb check "{{ ergogen }}/output/pcb/ergogenesis.kicad_pc"
+routed-pcb := ergogen / "manual/shield-pcb.kicad_pcb"
 
 # Check that the routed board (manual/) still has the footprints, positions and
 # pad nets of the generated one (output/pcbs). Also runs as a pre-commit hook.
@@ -85,7 +81,7 @@ kicad-check-routed:
 
 # Rules from ergogen/drc/*.kicad_dru (downloaded from AislerHQ/aisler-support).
 [group('kicad')]
-kicad-drc-aisler profile="aisler-2L-hd" pcb=(ergogen / "manual/shield-pcb.kicad_pcb"):
+kicad-drc-aisler profile="aisler-2L-hd" pcb=routed-pcb:
     #!/usr/bin/env python3
     import json, shutil, os, subprocess, sys
 
@@ -147,7 +143,7 @@ kicad-drc-aisler profile="aisler-2L-hd" pcb=(ergogen / "manual/shield-pcb.kicad_
 #   KiCad exports the zone outline as a Specctra `plane` regardless of fill
 #   state, so leave the zone unfilled, route, import the .ses, then fill in
 
-# KiCad and run DRC (`just kicad-checks`).
+# KiCad and run DRC (`just kicad-drc-aisler`).
 [group('kicad')]
 kicad-freerouting-gui:
     # nix-shell -p freerouting --run 'freerouting'
@@ -177,7 +173,7 @@ kicad-export-3d format="step":
         -o "{{ ergogen }}/output/pcbs/shield-pcb.{{ format }}" \
         -D ERGOGEN_3DMODELS="{{ ergogen }}/3dmodels" \
         --force \
-        "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
+        "{{ routed-pcb }}"
 
 [group('kicad')]
 kicad-export-pdf:
@@ -187,14 +183,14 @@ kicad-export-pdf:
         --output "{{ hw }}/pcb-FRONT.pdf" \
         --black-and-white \
         --include-border-title \
-        "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
+        "{{ routed-pcb }}"
     # back
     kicad-cli pcb export pdf \
         -l B.Cu,B.Adhesive,B.Paste,B.Silkscreen,B.Mask,B.Courtyard,B.Fab,Edge.Cuts \
         --output "{{ hw }}/pcb-BACK.pdf" \
         --black-and-white \
         --include-border-title \
-        "{{ ergogen }}/output/pcbs/shield-pcb.kicad_pcb"
+        "{{ routed-pcb }}"
 
 # -----------------------------------------------------------------------------
 # CadQuery: build STEP/STL from DXF and compare vs JSCAD

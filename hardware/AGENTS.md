@@ -37,11 +37,10 @@ just hardware setup            # bun install (one-time)
 just hardware ergogen-build     # generate outlines/cases/PCB → ergogen/output/
 just hardware ergogen-watch     # rebuild on config.yaml / footprint changes
 just hardware visualize-dxf     # preview a generated outline (DXF)
-just hardware kicad-checks      # DRC on the generated PCB
 just hardware kicad-check-routed  # routed board vs generated board (footprints, pad nets)
-just hardware kicad-drc-aisler  # DRC with AISLER manufacturer rules
+just hardware kicad-drc-aisler  # DRC on the routed PCB with AISLER manufacturer rules
 just hardware kicad-freerouting-gui  # autoroute via Freerouting
-just hardware kicad-export-pdf  # front/back PDFs of the PCB
+just hardware kicad-export-pdf  # front/back PDFs of the routed PCB
 just hardware kicad-export-3d step  # 3D export (step/stl/glb/...)
 just hardware ergogen-stl-from-jscad  # convert case .jscad → .stl
 ```
@@ -97,11 +96,12 @@ KiCad → Preferences → Configure Paths... → Add
 
 1. `just hardware ergogen-build` — generates the unrouted PCB.
 2. Open `ergogen/output/pcbs/shield-pcb.kicad_pcb` in KiCad 8 `pcbnew`.
-3. Save once so KiCad upgrades the file format.
+3. Save it as `ergogen/manual/shield-pcb.kicad_pcb` (KiCad upgrades the file
+   format). That routed copy is what the DRC and export recipes read.
 4. `File > Export > Specctra DSN` → save next to the `.kicad_pcb`.
 5. `just hardware kicad-freerouting-gui` — autoroutes (`-inc GND`, single thread).
 6. In KiCad: `File > Import > Specctra Session` to pull routes back in.
-7. `just hardware kicad-checks` — DRC.
+7. `just hardware kicad-drc-aisler` — DRC on the routed board in `ergogen/manual/`.
 8. `just hardware kicad-export-pdf` — front/back PDFs for visual check.
 
 ## Conventions

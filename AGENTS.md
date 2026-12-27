@@ -119,7 +119,8 @@ Reference configs to crib from:
 After `ergogen:build`:
 
 1. Open `hardware/ergogen/output/pcbs/shield-pcb.kicad_pcb` in KiCad 8 `pcbnew`.
-2. Save once so KiCad upgrades the file format.
+2. Save it as `hardware/ergogen/manual/shield-pcb.kicad_pcb` (KiCad upgrades the
+   file format). That routed copy is what the DRC and export recipes read.
 3. `File > Export > Specctra DSN` → save next to the `.kicad_pcb`.
 4. Auto-route with Freerouting:
    ```bash
@@ -130,7 +131,7 @@ After `ergogen:build`:
 5. In KiCad: `File > Import > Specctra Session` to pull routes back in.
 6. Sanity checks / artifacts:
    ```bash
-   just hardware kicad-checks         # DRC
+   just hardware kicad-drc-aisler     # DRC on the routed board (ergogen/manual/)
    just hardware kicad-export-pdf     # front/back PDFs
    ```
 
