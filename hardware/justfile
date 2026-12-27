@@ -155,7 +155,6 @@ kicad-freerouting-gui:
         -di "{{ ergogen }}/manual/" \
         -inc GND \
         -mt 1 \
-        --router.optimizer.max_threads=0 \
         -us global \
         -oit 0
 
