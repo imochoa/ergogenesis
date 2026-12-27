@@ -20,35 +20,20 @@ import logging
 from pathlib import Path
 
 import cadquery as cq
-from cadquery import exporters, importers
+from cadquery import exporters
 import typer
-from rich.logging import RichHandler
+
+# The sibling script owns the DXF loading and the "largest wire is the outline,
+# the rest are holes" extrusion; uv puts this directory on sys.path.
+from extrude_dxf import _load_dxf_wires, _make_solid, _setup_logging
 
 log = logging.getLogger("cq-case")
 app = typer.Typer(add_completion=False, help=__doc__, no_args_is_help=True)
 
 
-def _setup_logging(level: str) -> None:
-    logging.basicConfig(
-        level=getattr(logging, level.upper(), logging.INFO),
-        format="%(message)s",
-        datefmt="[%H:%M:%S]",
-        handlers=[RichHandler(rich_tracebacks=True, show_path=False, markup=False, keywords=[])],
-    )
-
-
-def _load_wires(dxf: Path) -> list[cq.Wire]:
-    wp = importers.importDXF(str(dxf))
-    wires_wp = wp.wires()
-    return [w for w in wires_wp.vals() if isinstance(w, cq.Wire) and w.Closed()]
-
-
 def _extrude_union(dxf: Path, height: float) -> cq.Workplane:
-    wires = _load_wires(dxf)
-    if not wires:
-        raise RuntimeError(f"no closed wires in {dxf}")
     solids = [
-        cq.Workplane("XY").add(cq.Face.makeFromWires(w)).extrude(height) for w in wires
+        cq.Workplane("XY").add(cq.Face.makeFromWires(w)).extrude(height) for w in _load_dxf_wires(dxf)
     ]
     result = solids[0]
     for s in solids[1:]:
@@ -57,17 +42,7 @@ def _extrude_union(dxf: Path, height: float) -> cq.Workplane:
 
 
 def _solid_with_holes(dxf: Path, height: float) -> cq.Workplane:
-    """Extrude a single region with holes: largest wire as outer, rest as holes."""
-    wires = _load_wires(dxf)
-    if not wires:
-        raise RuntimeError(f"no wires in {dxf}")
-    # sort by area descending on their face proxies
-    faces = [(cq.Face.makeFromWires(w).Area(), w) for w in wires]
-    faces.sort(key=lambda t: t[0], reverse=True)
-    outer_wire = faces[0][1]
-    hole_wires = [w for _, w in faces[1:]]
-    face = cq.Face.makeFromWires(outer_wire, hole_wires)
-    return cq.Workplane("XY").add(face).extrude(height)
+    return _make_solid(_load_dxf_wires(dxf), height)
 
 
 def _extrude_optional(dxf: Path, height: float) -> cq.Workplane | None:
