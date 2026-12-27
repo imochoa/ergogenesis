@@ -195,8 +195,7 @@ kicad-export-pdf:
 # CadQuery: build STEP/STL from DXF and compare vs JSCAD
 # -----------------------------------------------------------------------------
 [group('cadquery')]
-cq-build-plates:
-    just ergogen-build
+cq-build-plates: ergogen-build
     uv run "{{ ergogen }}/cadquery/extrude_dxf.py" \
         --dxf "{{ ergogen }}/output/outlines/switch_plate_ol.dxf" \
         --height $(rg '^\s*plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
@@ -209,8 +208,7 @@ cq-build-plates:
         --out-stl "{{ ergogen }}/output/cases/bottom_plate_cq.stl"
 
 [group('cadquery')]
-cq-build-case:
-    just ergogen-build
+cq-build-case: ergogen-build
     uv run "{{ ergogen }}/cadquery/build_case.py" \
         --dxf-dir "{{ ergogen }}/output/outlines" \
         --bottom-th $(rg '^\s*bottom_plate_thickness:\s*([0-9.]+)' -or '$1' "{{ ergogen }}/config.yaml") \
@@ -220,8 +218,7 @@ cq-build-case:
         --out-stl "{{ ergogen }}/output/cases/case_cq.stl"
 
 [group('cadquery')]
-cq-compare:
-    just ergogen-stl-from-jscad
+cq-compare: ergogen-stl-from-jscad
     uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
         "{{ ergogen }}/output/cases/switch_plate.stl" "{{ ergogen }}/output/cases/switch_plate_cq.stl"
     uv run "{{ ergogen }}/cadquery/compare_meshes.py" compare \
