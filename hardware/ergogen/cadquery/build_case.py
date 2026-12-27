@@ -24,7 +24,7 @@ from cadquery import exporters
 import typer
 
 # The sibling script owns the DXF loading and the "largest wire is the outline,
-# the rest are holes" extrusion; uv puts this directory on sys.path.
+# the rest are holes" extrusion; a script's own directory is on sys.path.
 from extrude_dxf import _load_dxf_wires, _make_solid, _setup_logging
 
 log = logging.getLogger("cq-case")
