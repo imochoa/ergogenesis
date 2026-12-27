@@ -1,7 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "gitAuthor": "imochoa <18612100+imochoa@users.noreply.github.com>",
-  "npmrc": "block-exotic-subdeps=false",
-  "ignoreDeps": ["pnpm"]
+  "gitAuthor": "imochoa <18612100+imochoa@users.noreply.github.com>"
 }

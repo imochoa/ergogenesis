@@ -22,8 +22,7 @@ hardware/
 │   │   └── pcbs/shield-pcb.kicad_pcb
 │   ├── manual/              hand-edited KiCad work (routing, gerbers)
 │   └── schema.json          Ergogen config JSON schema (referenced by the $schema line)
-├── package.json             pnpm project: ergogen:build, ergogen:watch scripts
-├── .npmrc                   allows ergogen's exotic `hull` git subdep under pnpm 10
+├── package.json             bun project: ergogen:build, ergogen:watch scripts
 ├── justfile                 ergogen + kicad recipes (run via `just hardware <recipe>`)
 └── pcb*.pdf                 exported PCB PDFs (gitignored)
 ```
@@ -34,7 +33,7 @@ Recipes live in `hardware/justfile` and run from the repo root via
 `just hardware <recipe>`:
 
 ```bash
-just hardware setup            # pnpm install (one-time)
+just hardware setup            # bun install (one-time)
 just hardware ergogen-build     # generate outlines/cases/PCB → ergogen/output/
 just hardware ergogen-watch     # rebuild on config.yaml / footprint changes
 just hardware visualize-dxf     # preview a generated outline (DXF)
@@ -111,8 +110,7 @@ KiCad → Preferences → Configure Paths... → Add
 - Keep YAML indentation at 2 spaces.
 - The `ceoloide/` footprints are a git submodule — `git submodule update --init`
   if missing.
-- `pnpm` is the package manager. `.npmrc` sets `block-exotic-subdeps=false` so
-  ergogen's git-based `hull` dependency installs under pnpm 10+.
+- `bun` is the package manager; `bun.lock` pins the versions.
 
 ## CadQuery (DXF → STEP/STL) and mesh comparisons
 

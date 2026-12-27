@@ -25,22 +25,22 @@ root +args:
 
 [group('ergogen')]
 setup:
-    cd "{{ hw }}" && pnpm install
+    cd "{{ hw }}" && bun install
 
 [group('ergogen')]
 ergogen-build:
-    cd "{{ hw }}" && pnpm run ergogen:build
+    cd "{{ hw }}" && bun run ergogen:build
 
 [group('ergogen')]
 ergogen-watch:
-    cd "{{ hw }}" && pnpm run ergogen:watch
+    cd "{{ hw }}" && bun run ergogen:watch
 
 # Export every JSCAD case file to STL.
 [group('ergogen')]
 ergogen-stl-from-jscad:
-    cd "{{ hw }}" && npx @jscad/cli@1 ergogen/output/cases/case.jscad -of stla -o ergogen/output/cases/case.stl
-    cd "{{ hw }}" && npx @jscad/cli@1 ergogen/output/cases/bottom_plate.jscad -of stla -o ergogen/output/cases/bottom_plate.stl
-    cd "{{ hw }}" && npx @jscad/cli@1 ergogen/output/cases/switch_plate.jscad -of stla -o ergogen/output/cases/switch_plate.stl
+    cd "{{ hw }}" && bunx @jscad/cli@1 ergogen/output/cases/case.jscad -of stla -o ergogen/output/cases/case.stl
+    cd "{{ hw }}" && bunx @jscad/cli@1 ergogen/output/cases/bottom_plate.jscad -of stla -o ergogen/output/cases/bottom_plate.stl
+    cd "{{ hw }}" && bunx @jscad/cli@1 ergogen/output/cases/switch_plate.jscad -of stla -o ergogen/output/cases/switch_plate.stl
 
 # Build the case STL for both halves (left + mirrored right).
 [group('ergogen')]
