@@ -1,8 +1,23 @@
-# Follow-ups from the repo audit
+# Follow-ups from the repo audits
 
-Started: 2026-12-19
+Started: 2026-12-19, updated: 2026-12-27
 
-PR #30 fixed the audit findings on `master`. These points are still open.
+PR #30 (first audit) and PR #32 (second audit) fixed the findings on `master`.
+These points are still open. Delete an item when it is done.
+
+## Open branches after PR #32
+
+- [ ] Every open feature branch needs `master` merged. Expect conflicts in
+      `hardware/justfile` and `hardware/package.json`: `master` uses bun, has
+      no `pnpm-lock.yaml` and no `.npmrc`, and the `kicad-checks` recipe is
+      gone. Keep the `master` side, then run `just hardware setup`.
+- [ ] `feat/keep-pcb-routing` (PR #29) handled a fourth mounting hole that
+      crossed tracks. `master` has three holes again, so that case no longer
+      happens; check that `just hardware kicad-check-routed` passes on the
+      branch after the merge.
+- [ ] Renovate PR #28 still updates `pnpm-lock.yaml`. Let Renovate rebuild it
+      for `bun.lock` on its next run, or close it. That run is also the first
+      one with bun: check that it can update `bun.lock`.
 
 ## Wedge branch (`feat/screw-on-tenting-wedges`)
 
@@ -16,8 +31,9 @@ PR #30 fixed the audit findings on `master`. These points are still open.
       cutting shape ends up 0.41 mm above zero, so the shape crosses itself
       and is not a valid solid. The finished wedge was still valid at 10, 15,
       20 and 25°, so nothing is wrong today. Use `margin = 1.0`.
-- [ ] Rebuild the wedges after the merge. The case outline changed: the wall
-      is 2.0 mm everywhere and the case is 0.73 mm shorter at the thumb edge.
+- [ ] Rebuild the wedges after the merge. The case changed: the wall is
+      2.0 mm everywhere, the case is 0.73 mm shorter at the thumb edge, and
+      since PR #32 it has three screw posts (no top-right one).
 
 ## PCB
 
@@ -25,6 +41,10 @@ PR #30 fixed the audit findings on `master`. These points are still open.
       `hardware/ergogen/manual/shield-pcb.kicad_pcb`: the `JST1` pads are
       0.1003 mm from the GND zone and AISLER wants 0.125 mm. Fix before the
       next order.
+- [ ] Decide for the next board revision whether it gets a fourth mounting
+      hole in the top right; see `docs/pcb-revision-issues.md`.
+- [ ] `just hardware kicad-freerouting-gui` was not run after its
+      `--router.optimizer.max_threads=0` flag was removed (PR #32).
 
 ## Not tested on real hardware
 
@@ -34,10 +54,8 @@ PR #30 fixed the audit findings on `master`. These points are still open.
       must accept a half that is already in its bootloader, and wait for that
       half to reboot before it asks for the next one. Only simulated with a
       scratch folder in place of `/Volumes`.
-- [ ] `just firmware build-settings-reset-firmware`. The audit branch built
-      the left and right firmware only.
-- [ ] `just firmware devc-rebuild`. It is the old `devc-up` command under a
-      new name.
+- [ ] The case and plates rebuilt in PR #32 (three screw posts) were not
+      printed or cut.
 
 ## Housekeeping
 
