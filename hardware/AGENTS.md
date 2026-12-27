@@ -95,7 +95,7 @@ KiCad → Preferences → Configure Paths... → Add
 ## PCB / routing workflow
 
 1. `just hardware ergogen-build` — generates the unrouted PCB.
-2. Open `ergogen/output/pcbs/shield-pcb.kicad_pcb` in KiCad 8 `pcbnew`.
+2. Open `ergogen/output/pcbs/shield-pcb.kicad_pcb` in KiCad 10 `pcbnew`.
 3. Save it as `ergogen/manual/shield-pcb.kicad_pcb` (KiCad upgrades the file
    format). That routed copy is what the DRC and export recipes read.
 4. `File > Export > Specctra DSN` → save next to the `.kicad_pcb`.

@@ -1,7 +1,8 @@
 # AGENTS.md — ergogenesis
 
 A split, ZMK-powered, Choc-spaced ergonomic keyboard generated with
-[Ergogen](https://github.com/ergogen/ergogen) and routed in KiCad 8 + Freerouting.
+[Ergogen](https://github.com/ergogen/ergogen) and routed in KiCad 10 + Freerouting.
+Ergogen writes the board in the KiCad 8 format; KiCad 10 upgrades it on save.
 
 ## Current focus
 
@@ -118,7 +119,7 @@ Reference configs to crib from:
 
 After `ergogen:build`:
 
-1. Open `hardware/ergogen/output/pcbs/shield-pcb.kicad_pcb` in KiCad 8 `pcbnew`.
+1. Open `hardware/ergogen/output/pcbs/shield-pcb.kicad_pcb` in KiCad 10 `pcbnew`.
 2. Save it as `hardware/ergogen/manual/shield-pcb.kicad_pcb` (KiCad upgrades the
    file format). That routed copy is what the DRC and export recipes read.
 3. `File > Export > Specctra DSN` → save next to the `.kicad_pcb`.
