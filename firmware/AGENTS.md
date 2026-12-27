@@ -71,6 +71,9 @@ just firmware generic-build nice_nano settings_reset "" "" settings_reset-nice_n
   project-local dirs instead.
 - `.bashrc` lives inside the `home/` bind mount (a separate single-file bind on
   top of a dir bind trips crun on macOS podman).
+- `initializeCommand` creates the gitignored bind-mount sources `.devcontainer/home`
+  and `zephyr` on the host and copies the tracked `.devcontainer/.bashrc` into
+  `home/` once, so a fresh clone starts without manual steps.
 - `west-update` sets `git config --global safe.directory` *before* `west update`
   because the bind-mounted repos are owned by the host user, which git inside
   the container flags as "dubious ownership".

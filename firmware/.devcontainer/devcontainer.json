@@ -16,6 +16,10 @@
     "HOME": "/home/ubuntu",
     "container": "podman"
   },
+  // Runs on the host, in the workspace folder. The two bind-mount sources
+  // below are gitignored, so on a fresh clone they are missing and podman
+  // refuses to start the container.
+  "initializeCommand": "mkdir -p .devcontainer/home zephyr && { [ -e .devcontainer/home/.bashrc ] || cp .devcontainer/.bashrc .devcontainer/home/.bashrc; }",
   "postAttachCommand": "./.devcontainer/scripts/postAttachCommand.sh",
   // On macOS the host user is uid 501 (not 1000), so the bind-mounted
   // workspace would be unwritable by the container's uid 1000. Map
