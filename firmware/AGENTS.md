@@ -56,11 +56,10 @@ force a clean `--pristine` rebuild; pass a non-empty 6th arg to `generic-build`
 for a one-off pristine build. Re-run pristine after changing `.conf`, `west.yml`,
 `-D` flags, or the board/snippet.
 
-For a custom build with empty snippet/cmake_args (e.g. settings_reset), call
-directly from `firmware/` so empty-string args survive:
+For a custom build with empty snippet/cmake_args (e.g. settings_reset):
 
 ```bash
-cd firmware && just generic-build nice_nano settings_reset "" "" settings_reset-nice_nano-zmk
+just firmware generic-build nice_nano settings_reset "" "" settings_reset-nice_nano-zmk
 ```
 
 ## How the devcontainer works (macOS podman)

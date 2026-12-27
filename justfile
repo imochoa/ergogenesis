@@ -8,13 +8,13 @@ set shell := ["bash", "-euco", "pipefail"]
 #   just b                  — shortcut for `just firmware build-all`
 
 hardware +args:
-    cd hardware && just {{ args }}
+    cd hardware && just "$@"
 
 firmware +args:
-    cd firmware && just {{ args }}
+    cd firmware && just "$@"
 
 overkeys +args:
-    cd overkeys && just {{ args }}
+    cd overkeys && just "$@"
 
 b:
     just firmware build-all

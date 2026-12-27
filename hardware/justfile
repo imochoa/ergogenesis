@@ -17,11 +17,11 @@ _default:
 
 # Passthrough to root for firmware recipes (just firmware <recipe>).
 firmware +args:
-    cd "{{ hw }}/../firmware" && just {{ args }}
+    cd "{{ hw }}/../firmware" && just "$@"
 
 # Passthrough to root for root-level recipes.
 root +args:
-    cd "{{ hw }}/.." && just {{ args }}
+    cd "{{ hw }}/.." && just "$@"
 
 [group('ergogen')]
 setup:
