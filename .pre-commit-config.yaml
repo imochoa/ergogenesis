@@ -45,6 +45,13 @@ repos:
         pass_filenames: false
         files: ^hardware/ergogen/(?:output/pcbs|manual)/shield-pcb\.kicad_pcb$
 
+      - id: mirror-stl
+        name: STL mirror self-check
+        entry: python3 hardware/ergogen/mirror_stl_x.py --self-check
+        language: system
+        pass_filenames: false
+        files: ^hardware/ergogen/mirror_stl_x\.py$
+
       # - id: firmware-zmk-build
       #   name: firmware ZMK build (Podman devcontainer)
       #   entry: bash -c 'cd firmware && just ci'
