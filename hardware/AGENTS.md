@@ -38,6 +38,7 @@ just hardware ergogen-build     # generate outlines/cases/PCB → ergogen/output
 just hardware ergogen-watch     # rebuild on config.yaml / footprint changes
 just hardware visualize-dxf     # preview a generated outline (DXF)
 just hardware kicad-checks      # DRC on the generated PCB
+just hardware kicad-check-routed  # routed board vs generated board (footprints, pad nets)
 just hardware kicad-drc-aisler  # DRC with AISLER manufacturer rules
 just hardware kicad-freerouting-gui  # autoroute via Freerouting
 just hardware kicad-export-pdf  # front/back PDFs of the PCB

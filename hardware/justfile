@@ -74,6 +74,12 @@ kicad-checks:
     # kicad-cli sch check "{{ ergogen }}/schematic/ergogenesis.kicad_sch"
     # kicad-cli pcb check "{{ ergogen }}/output/pcb/ergogenesis.kicad_pc"
 
+# Check that the routed board (manual/) still has the footprints, positions and
+# pad nets of the generated one (output/pcbs). Also runs as a pre-commit hook.
+[group('kicad')]
+kicad-check-routed:
+    python3 "{{ ergogen }}/check_routed_board.py"
+
 # Run DRC with AISLER manufacturer rules.
 # Profiles: aisler-2L-simple, aisler-2L-hd (default), aisler-4L-hd
 
