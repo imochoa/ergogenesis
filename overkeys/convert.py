@@ -241,13 +241,15 @@ def install(
     if not source.exists():
         raise _fail("%s not found; run `convert` first.", source)
     backup = dest.with_suffix(".json.bak")
+    # Back up once: a later install would overwrite the original with a generated config.
+    keep_original = dest.exists() and not backup.exists()
     if dry_run:
-        if dest.exists():
+        if keep_original:
             log.info("WOULD back up %s -> %s", dest, backup.name)
         log.info("WOULD copy %s -> %s", source, dest)
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists():
+    if keep_original:
         shutil.copy2(dest, backup)
         log.info("backed up existing config to %s", backup)
     shutil.copy2(source, dest)
