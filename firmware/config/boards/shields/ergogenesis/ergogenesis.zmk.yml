@@ -7,9 +7,8 @@ file_format: "1"
 id: ergogenesis
 name: Ergogenesis
 type: shield
-url: https://github.com/davidphilipbarr/Sweep
+url: https://github.com/imochoa/ergogenesis
 requires: [pro_micro]
-exposes: [i2c_oled]
 features:
   - keys
   - studio
